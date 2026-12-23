@@ -27,4 +27,21 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+export const customers = mysqlTable("customers", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 180 }).notNull(),
+  company: varchar("company", { length: 180 }),
+  document: varchar("document", { length: 32 }),
+  phone: varchar("phone", { length: 32 }).notNull(),
+  email: varchar("email", { length: 320 }),
+  city: varchar("city", { length: 120 }),
+  vehicle: varchar("vehicle", { length: 160 }),
+  plate: varchar("plate", { length: 16 }),
+  notes: text("notes"),
+  status: mysqlEnum("status", ["complete", "pending", "inactive"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Customer = typeof customers.$inferSelect;
+export type InsertCustomer = typeof customers.$inferInsert;

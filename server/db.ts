@@ -1,7 +1,7 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
-import { InsertUser, users } from "../drizzle/schema";
+import { customers, InsertCustomer, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 // The managed database closes a connection after about 340 seconds without
@@ -212,4 +212,21 @@ export async function updateUserTeamRole(
   return { updated: getAffectedRows(result) === 1 };
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getCustomers() {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  return db.select().from(customers).orderBy(desc(customers.updatedAt), desc(customers.createdAt));
+}
+
+export async function createCustomer(customer: InsertCustomer): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(customers).values(customer);
+}
+
+export async function updateCustomer(id: number, customer: Omit<InsertCustomer, "id" | "createdAt" | "updatedAt">): Promise<{ updated: boolean }> {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const result = await db.update(customers).set(customer).where(eq(customers.id, id));
+  return { updated: getAffectedRows(result) === 1 };
+}
